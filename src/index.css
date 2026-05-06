@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=Playwrite+US+Trad:wght@100..400&family=Space+Grotesk:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Familjen Grotesk", sans-serif;
+  --font-handwriting: "Playwrite US Trad", cursive;
+  --font-stylish: "Playwrite US Trad", cursive;
+  --font-mono: "Space Grotesk", monospace;
+
+  --color-primary: #7F7F7F;
+  --color-accent: #3b82f6;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-primary antialiased selection:bg-accent/30;
+  }
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.rotate-y-12 {
+  transform: rotateY(12deg);
+}
+
+.polaroid-shadow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-linear-to-r from-primary to-primary/60;
+}
+
+@keyframes infinite-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-25%); }
+}
+
+@keyframes infinite-scroll-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+.animate-infinite-scroll {
+  animation: infinite-scroll 15s linear infinite;
+}
+
+.animate-infinite-scroll-y {
+  animation: infinite-scroll-y 30s linear infinite;
+}
+
+.animate-infinite-scroll-y-reverse {
+  animation: infinite-scroll-y 40s linear infinite reverse;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
