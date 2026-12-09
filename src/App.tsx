@@ -653,7 +653,7 @@ export default function App() {
               <div className="relative w-full">
                 <div className="relative w-full aspect-[16/10] max-h-[72vh] overflow-hidden bg-[#08002E]">
                   <img
-                    src="/assets/aistudio/Desktop_-_1_6172809d.png"
+                    src="./assets/aistudio/Desktop_-_1_6172809d.png"
                     alt="WorldFirst Remittance Mobile App"
                     className="w-full h-full object-cover object-[50%_35%]"
                   />
@@ -713,7 +713,7 @@ export default function App() {
                 {/* Pay Send Track Visual - Full Width */}
                 <div className="w-full mt-16 md:mt-[120px] bg-white">
                   <img
-                    src="/assets/aistudio/image_1_714_25d7f86a.png"
+                    src="./assets/aistudio/image_1_714_25d7f86a.png"
                     alt="Pay, Send, and Track international money transfers"
                     className="w-full h-auto block"
                   />
@@ -856,7 +856,7 @@ export default function App() {
                 {/* Send Money Anywhere Full-Width Visual */}
                 <div className="w-full mt-16 md:mt-[120px]">
                   <img
-                    src="/assets/aistudio/Group_2_aba13988.png"
+                    src="./assets/aistudio/Group_2_aba13988.png"
                     alt="WorldFirst — Send money anywhere. One account. More Control."
                     className="w-full h-auto block"
                   />
@@ -876,7 +876,7 @@ export default function App() {
                   {/* Full-Width Showcase Image on #08002E */}
                   <div className="w-full mt-8 md:mt-12">
                     <img
-                      src="/assets/aistudio/2Desktop_-_1_4e901d44.png"
+                      src="./assets/aistudio/2Desktop_-_1_4e901d44.png"
                       alt="WorldFirst global business account, personal zero-fee transfer, and local wallet payouts"
                       className="w-full h-auto block"
                     />
@@ -1313,7 +1313,7 @@ export default function App() {
                   {/* Header Image (sc1 1) - Clean Hard Bottom Edge */}
                   <div className="w-full overflow-hidden bg-[#111111]">
                     <img
-                      src="/assets/aistudio/sc1_1_fe6dc5ee.png"
+                      src="./assets/aistudio/sc1_1_fe6dc5ee.png"
                       alt="Bettr financial technology website header preview"
                       className="w-full h-auto block"
                     />
@@ -1379,7 +1379,7 @@ export default function App() {
                   {/* sc3 Two-Card Visual - Transparent Full-Width on #111111 */}
                   <div className="w-full pb-20 md:pb-[120px]">
                     <img
-                      src="/assets/aistudio/sc3_24dd0d21.png"
+                      src="./assets/aistudio/sc3_24dd0d21.png"
                       alt="Bettr brand mark and business owners photography"
                       className="w-full h-auto block"
                     />
@@ -1560,7 +1560,7 @@ export default function App() {
 
                       <div className="mt-12 md:mt-16 w-full">
                         <img
-                          src="/assets/aistudio/sc5_bc476275.png"
+                          src="./assets/aistudio/sc5_bc476275.png"
                           alt="Bettr colour system including Inclusive Purple, Bettr Blue, Bettr Indigo, Bettr Black, Accent Blue, Grey, and White"
                           className="w-full h-auto block"
                         />
@@ -1586,7 +1586,7 @@ export default function App() {
 
                       <div className="mt-12 md:mt-16 w-full rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl">
                         <img
-                          src="/assets/aistudio/sc7_eaa7aa02.png"
+                          src="./assets/aistudio/sc7_eaa7aa02.png"
                           alt="Bettr full desktop and mobile website preview"
                           className="w-full h-auto block"
                         />
@@ -1612,7 +1612,7 @@ export default function App() {
 
                       <div className="mt-12 md:mt-16 w-full">
                         <img
-                          src="/assets/aistudio/sc8_4a828ba0.png"
+                          src="./assets/aistudio/sc8_4a828ba0.png"
                           alt="Bettr website information architecture roadmap"
                           className="w-full h-auto block"
                         />
@@ -1623,7 +1623,7 @@ export default function App() {
                   {/* Tablet Showcase Section (sc6 Image Only) */}
                   <div className="w-full overflow-hidden bg-[#090809]">
                     <img
-                      src="/assets/aistudio/sc6_c01c4c5a.png"
+                      src="./assets/aistudio/sc6_c01c4c5a.png"
                       alt="Bettr website displayed on a handheld tablet"
                       className="w-full h-auto block"
                     />
@@ -1635,7 +1635,7 @@ export default function App() {
                 <div className="w-full bg-white">
                   <div className="relative w-full overflow-hidden">
                     <img
-                      src="/assets/aistudio/Group_14_9df311c9.png"
+                      src="./assets/aistudio/Group_14_9df311c9.png"
                       alt="RHB Bank MyHome App - Making Home Financing Simpler Through Digital Experiences"
                       className="w-full h-auto block"
                     />
@@ -1749,13 +1749,13 @@ export default function App() {
                   {/* Studio Display Showcase with RHB Mortgage Screen (cs1) */}
                   <div className="relative w-full overflow-hidden bg-white">
                     <img
-                      src="/assets/aistudio/image_260cb082.png"
+                      src="./assets/aistudio/image_260cb082.png"
                       alt="Desktop display mockup"
                       className="w-full h-auto block"
                     />
                     <div className="absolute left-[7.14%] top-[5.26%] w-[85.56%] h-[62.95%] overflow-hidden bg-white">
                       <img
-                        src="/assets/aistudio/cs1_3c8bd024.png"
+                        src="./assets/aistudio/cs1_3c8bd024.png"
                         alt="RHB Mortgage instant approval website interface"
                         className="w-full h-full object-cover object-top block"
                       />
@@ -1834,7 +1834,7 @@ export default function App() {
                             className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 lg:w-16 lg:h-16 rounded-2xl overflow-hidden shadow-[0_8px_20px_-6px_rgba(24,24,27,0.22)]"
                           >
                             <img
-                              src="/assets/aistudio/Mask_group_7242a4ba.png"
+                              src="./assets/aistudio/Mask_group_7242a4ba.png"
                               alt="RHB hub"
                               className="w-full h-full object-cover block"
                             />
@@ -1909,7 +1909,7 @@ export default function App() {
 
                         <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-[0_8px_20px_-6px_rgba(24,24,27,0.22)]">
                           <img
-                            src="/assets/aistudio/Mask_group_7242a4ba.png"
+                            src="./assets/aistudio/Mask_group_7242a4ba.png"
                             alt="RHB hub"
                             className="w-full h-full object-cover block"
                           />
@@ -2029,7 +2029,7 @@ export default function App() {
 
                     <div className="w-full mt-6 md:mt-10">
                       <img
-                        src="/assets/aistudio/Desktop_-_1_a83578f9.png"
+                        src="./assets/aistudio/Desktop_-_1_a83578f9.png"
                         alt="RHB Bank MyHome App website and application experience"
                         className="w-full h-auto block"
                       />
@@ -2065,27 +2065,27 @@ export default function App() {
                       <div className="mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-y-16 md:gap-x-16 lg:gap-x-24 md:gap-y-24 md:pb-36 items-start">
                         {[
                           {
-                            src: "/assets/aistudio/b1_c91a1f3b.png",
+                            src: "./assets/aistudio/b1_c91a1f3b.png",
                             alt: "RHB Application Assistant mobile screen",
                           },
                           {
-                            src: "/assets/aistudio/b2_ffe024f8.png",
+                            src: "./assets/aistudio/b2_ffe024f8.png",
                             alt: "RHB MyHome home dashboard mobile screen",
                           },
                           {
-                            src: "/assets/aistudio/b3_9aeb6eb1.png",
+                            src: "./assets/aistudio/b3_9aeb6eb1.png",
                             alt: "RHB Home Financing overview mobile screen",
                           },
                           {
-                            src: "/assets/aistudio/b4_60cdc1cf.png",
+                            src: "./assets/aistudio/b4_60cdc1cf.png",
                             alt: "RHB Apply for Home Financing checklist mobile screen",
                           },
                           {
-                            src: "/assets/aistudio/b5_9ecff0d3.png",
+                            src: "./assets/aistudio/b5_9ecff0d3.png",
                             alt: "RHB monthly instalment calculator mobile screen",
                           },
                           {
-                            src: "/assets/aistudio/b6_45d9f273.png",
+                            src: "./assets/aistudio/b6_45d9f273.png",
                             alt: "RHB Apply for Credit Card personal details mobile screen",
                           },
                         ].map((screen, idx) => (
