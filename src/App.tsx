@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import lightningBolt from './assets/images/regenerated_image_1778033303759.png';
 import heroPortrait from './assets/images/regenerated_image_1777971017491.jpg';
 import awardPortrait from './assets/images/regenerated_image_1778034244014.png';
@@ -30,7 +30,13 @@ import {
   Code, 
   Smartphone,
   Sparkles,
-  MousePointer2
+  MousePointer2,
+  X,
+  ShieldCheck,
+  Send,
+  Search,
+  PenTool,
+  Lightbulb
 } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 
@@ -85,12 +91,60 @@ const projects = [
   },
 ];
 
+const workflowSteps = [
+  {
+    number: "01",
+    title: "Research & Discovery",
+    items: "Business requirements · Competitor analysis",
+  },
+  {
+    number: "02",
+    title: "Define & Analyse",
+    items: "Problem definition · UX challenges · Design goals",
+  },
+  {
+    number: "03",
+    title: "User Flow",
+    items: "User journey · Navigation · Edge cases",
+  },
+  {
+    number: "04",
+    title: "Review & Iteration",
+    items: "Feedback · Validation · Refinement",
+  },
+  {
+    number: "05",
+    title: "Handoff & Support",
+    items: "Specifications · Developer handoff · QA",
+  },
+];
+
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const horizontalSectionRef = useRef<HTMLDivElement>(null);
   const itemsContainerRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [translateXEnd, setTranslateXEnd] = useState("-45%");
+  const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (activeProjectId === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveProjectId(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeProjectId]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -415,7 +469,23 @@ export default function App() {
                 }}
                 className="group flex-none w-full max-w-xl mx-auto lg:mx-0 lg:w-[550px] flex flex-col gap-6"
               >
-                <div className="relative aspect-[16/10] bg-[#111] overflow-hidden rounded-sm shadow-2xl">
+                <div
+                  onClick={() => {
+                    if (project.id === 1 || project.id === 2 || project.id === 3) {
+                      setActiveProjectId(project.id);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if ((project.id === 1 || project.id === 2 || project.id === 3) && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      setActiveProjectId(project.id);
+                    }
+                  }}
+                  role={(project.id === 1 || project.id === 2 || project.id === 3) ? 'button' : undefined}
+                  tabIndex={(project.id === 1 || project.id === 2 || project.id === 3) ? 0 : undefined}
+                  aria-label={(project.id === 1 || project.id === 2 || project.id === 3) ? `View ${project.title}` : undefined}
+                  className={`relative aspect-[16/10] bg-[#111] overflow-hidden rounded-sm shadow-2xl ${(project.id === 1 || project.id === 2 || project.id === 3) ? 'cursor-pointer' : ''}`}
+                >
                    <img 
                       src={project.image} 
                       alt={project.title} 
@@ -427,7 +497,9 @@ export default function App() {
                      <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
                        <ArrowUpRight size={18} className="text-white" />
                      </div>
-                     <span className="text-xs font-bold uppercase tracking-widest text-white">View project not unvailable</span>
+                     <span className="text-xs font-bold uppercase tracking-widest text-white">
+                       {(project.id === 1 || project.id === 2 || project.id === 3) ? 'VIEW PROJECT' : 'View project not unvailable'}
+                     </span>
                    </div>
                 </div>
                 
@@ -536,10 +608,1536 @@ export default function App() {
           <p className="text-sm font-medium text-[#7F7F7F]">© 2026 Isaac Tan. All rights preserved.</p>
           <p className="text-sm font-medium text-[#7F7F7F]">Created by Google AI Studio</p>
           <div className="flex items-center gap-6">
+            <a href="https://github.com/isaacjm11" target="_blank" rel="noopener noreferrer" className="opacity-40 hover:opacity-100 transition-opacity"><Github size={20} /></a>
             <a href="https://my.linkedin.com/in/isaacjm11" target="_blank" rel="noopener noreferrer" className="opacity-40 hover:opacity-100 transition-opacity"><Linkedin size={20} /></a>
           </div>
         </div>
       </footer>
+
+      {/* Mobbin-style Near-Fullscreen Modal */}
+      <AnimatePresence>
+        {activeProjectId !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            onClick={() => setActiveProjectId(null)}
+            className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/75 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Project details"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 36 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className={`relative w-full h-full max-w-[1440px] ${(activeProjectId === 2 || activeProjectId === 3) ? 'bg-[#111111]' : 'bg-[#08002E]'} border border-white/10 rounded-2xl md:rounded-3xl shadow-2xl overflow-y-auto`}
+            >
+              <div className="sticky top-5 md:top-6 z-20 flex justify-end px-5 md:px-6 h-0 overflow-visible pointer-events-none">
+                <button
+                  type="button"
+                  onClick={() => setActiveProjectId(null)}
+                  aria-label="Close modal"
+                  className="pointer-events-auto w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/15 text-white/90 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {activeProjectId === 1 && (
+                <>
+              {/* Case Study Header */}
+              <div className="relative w-full">
+                <div className="relative w-full aspect-[16/10] max-h-[72vh] overflow-hidden bg-[#08002E]">
+                  <img
+                    src="/assets/aistudio/Desktop_-_1_6172809d.png"
+                    alt="WorldFirst Remittance Mobile App"
+                    className="w-full h-full object-cover object-[50%_35%]"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#08002E] via-[#08002E]/40 to-transparent pointer-events-none" />
+                </div>
+
+                {/* Intro Title & Subtitle */}
+                <div className="max-w-4xl mx-auto px-6 sm:px-10 md:px-12 pt-12 pb-0 md:pt-[120px] md:pb-0 text-center">
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight">
+                    Send money abroad easily
+                  </h2>
+                  <p className="mt-4 text-base sm:text-lg md:text-xl text-white/60 font-light leading-relaxed max-w-2xl mx-auto">
+                    Add money, send and receive your money. Manage your account all in one place.
+                  </p>
+                </div>
+
+                {/* Case Study Sections */}
+                <div className="max-w-5xl mx-auto px-6 sm:px-10 md:px-12">
+                  {/* Project Summary */}
+                  <div className="mt-16 pt-16 md:mt-[60px] md:pt-[60px] border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12 items-start">
+                    <div className="md:col-span-4">
+                      <h3 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white leading-snug">
+                        Project Summary
+                      </h3>
+                    </div>
+                    <div className="md:col-span-8 space-y-5 text-base sm:text-lg text-white/65 font-light leading-relaxed">
+                      <p>
+                        The goal of this project was to design an intuitive international money transfer experience that enables users to send money abroad conveniently and securely.
+                      </p>
+                      <p>
+                        The experience focuses on simplifying the transfer process, improving fee and exchange rate transparency, reducing user uncertainty, and providing clear transaction updates from the moment a transfer is initiated until the recipient receives the funds.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Background & Business Context */}
+                  <div className="mt-16 pt-16 md:mt-[60px] md:pt-[60px] border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12 items-start">
+                    <div className="md:col-span-4">
+                      <h3 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white leading-snug">
+                        Background &amp; Business Context
+                      </h3>
+                    </div>
+                    <div className="md:col-span-8 space-y-5 text-base sm:text-lg text-white/65 font-light leading-relaxed">
+                      <p>
+                        International money transfers are an important financial service for people who need to send money across borders.
+                      </p>
+                      <p>
+                        However, traditional remittance experiences can involve complicated processes, unclear fees, unpredictable transfer times, and limited visibility into transaction progress.
+                      </p>
+                      <p>
+                        To address these challenges, the app introduces an integrated remittance feature that allows users to initiate and manage international transfers directly from their mobile devices.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pay Send Track Visual - Full Width */}
+                <div className="w-full mt-16 md:mt-[120px] bg-white">
+                  <img
+                    src="/assets/aistudio/image_1_714_25d7f86a.png"
+                    alt="Pay, Send, and Track international money transfers"
+                    className="w-full h-auto block"
+                  />
+                </div>
+
+                {/* Design Workflow Section */}
+                <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12 pt-16 pb-0 md:pt-[120px] md:pb-0">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start md:items-end">
+                    <h3 className="md:col-span-9 text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight text-left">
+                      Discovering Problems, Designing Possibilities.
+                    </h3>
+                    <p className="md:col-span-3 text-sm md:text-base text-white/60 font-light leading-relaxed text-left">
+                      Connecting business goals with user needs through thoughtful design.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interlocking 5-Circle Orbital Roadmap on #08002E */}
+                <div className="w-full overflow-x-clip mt-16 md:mt-[120px]">
+                  {/* Desktop Open Orbital Canvas */}
+                  <div className="hidden md:block relative w-full max-w-[1280px] mx-auto aspect-[1200/980]">
+                    {/* Interlocking Large Fading Rings & #FF0051 Square Markers */}
+                    <svg
+                      viewBox="0 0 1200 980"
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+                    >
+                      <defs>
+                        <linearGradient id="orbital-ring-1" x1="20%" y1="15%" x2="85%" y2="95%">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="42%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="75%" stopColor="rgba(255,255,255,0.14)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0.28)" />
+                        </linearGradient>
+                        <linearGradient id="orbital-ring-2" x1="15%" y1="75%" x2="95%" y2="30%">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="40%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="72%" stopColor="rgba(255,255,255,0.14)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0.28)" />
+                        </linearGradient>
+                        <linearGradient id="orbital-ring-3" x1="80%" y1="45%" x2="5%" y2="55%">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="38%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="72%" stopColor="rgba(255,255,255,0.14)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0.28)" />
+                        </linearGradient>
+                        <linearGradient id="orbital-ring-4" x1="50%" y1="72%" x2="50%" y2="5%">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="35%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="70%" stopColor="rgba(255,255,255,0.14)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0.28)" />
+                        </linearGradient>
+                        <linearGradient id="orbital-ring-5" x1="78%" y1="78%" x2="12%" y2="12%">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="38%" stopColor="rgba(255,255,255,0)" />
+                          <stop offset="72%" stopColor="rgba(255,255,255,0.14)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0.28)" />
+                        </linearGradient>
+                      </defs>
+
+                      {/* 5 Large Interlocking Circular Rings */}
+                      <circle cx="340" cy="140" r="320" fill="none" stroke="url(#orbital-ring-1)" strokeWidth="1.25" />
+                      <circle cx="130" cy="620" r="290" fill="none" stroke="url(#orbital-ring-2)" strokeWidth="1.25" />
+                      <circle cx="950" cy="330" r="340" fill="none" stroke="url(#orbital-ring-3)" strokeWidth="1.25" />
+                      <circle cx="560" cy="840" r="295" fill="none" stroke="url(#orbital-ring-4)" strokeWidth="1.25" />
+                      <circle cx="980" cy="830" r="250" fill="none" stroke="url(#orbital-ring-5)" strokeWidth="1.25" />
+
+                      {/* Solid #FF0051 Square Markers Along Each Ring Circumference */}
+                      {/* Circle 1 markers */}
+                      <rect x="532.5" y="387.5" width="9" height="9" fill="#FF0051" />
+                      <rect x="121.5" y="373.5" width="9" height="9" fill="#FF0051" fillOpacity="0.28" />
+                      {/* Circle 2 markers */}
+                      <rect x="401.5" y="525.5" width="9" height="9" fill="#FF0051" />
+                      <rect x="215" y="340" width="9" height="9" fill="#FF0051" fillOpacity="0.28" />
+                      {/* Circle 3 markers */}
+                      <rect x="667.5" y="520.5" width="9" height="9" fill="#FF0051" />
+                      <rect x="916" y="664" width="9" height="9" fill="#FF0051" fillOpacity="0.28" />
+                      {/* Circle 4 markers */}
+                      <rect x="445.5" y="562.5" width="9" height="9" fill="#FF0051" />
+                      <rect x="774.5" y="638" width="9" height="9" fill="#FF0051" fillOpacity="0.28" />
+                      {/* Circle 5 markers */}
+                      <rect x="798.5" y="648.5" width="9" height="9" fill="#FF0051" />
+                      <rect x="725.5" y="834" width="9" height="9" fill="#FF0051" fillOpacity="0.28" />
+                    </svg>
+
+                    {/* 5 Editorial Milestones Placed Inside the Rings */}
+                    {[
+                      { left: '24%', top: '10%', step: workflowSteps[0] },
+                      { left: '67%', top: '27%', step: workflowSteps[1] },
+                      { left: '8%', top: '53%', step: workflowSteps[2] },
+                      { left: '40%', top: '68%', step: workflowSteps[3] },
+                      { left: '73%', top: '71%', step: workflowSteps[4] },
+                    ].map(({ left, top, step }) => (
+                      <div
+                        key={step.number}
+                        style={{ left, top }}
+                        className="absolute"
+                      >
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-white/[0.06] border border-white/10">
+                          <span className="w-1.5 h-1.5 bg-[#FF0051]" />
+                          <span className="text-[11px] font-mono font-medium tracking-widest uppercase text-white/75">
+                            STEP {step.number}
+                          </span>
+                        </div>
+                        <h4 className="mt-9 lg:mt-11 text-xl lg:text-[26px] font-display font-medium tracking-tight text-white leading-tight max-w-[240px]">
+                          {step.title}
+                        </h4>
+                        <p className="mt-2.5 text-xs lg:text-sm leading-relaxed text-white/55 font-light max-w-[230px]">
+                          {step.items}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Mobile Stacked Orbital List */}
+                  <div className="md:hidden px-6 space-y-12">
+                    {workflowSteps.map((step) => (
+                      <div key={step.number} className="relative pl-6 border-l border-white/15">
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[4.5px] top-2.5 w-2 h-2 bg-[#FF0051]"
+                        />
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-white/[0.06] border border-white/10">
+                          <span className="w-1.5 h-1.5 bg-[#FF0051]" />
+                          <span className="text-[11px] font-mono font-medium tracking-widest uppercase text-white/75">
+                            STEP {step.number}
+                          </span>
+                        </div>
+                        <h4 className="mt-5 text-xl font-display font-medium tracking-tight text-white">
+                          {step.title}
+                        </h4>
+                        <p className="mt-2 text-sm leading-relaxed text-white/55 font-light">
+                          {step.items}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Send Money Anywhere Full-Width Visual */}
+                <div className="w-full mt-16 md:mt-[120px]">
+                  <img
+                    src="/assets/aistudio/Group_2_aba13988.png"
+                    alt="WorldFirst — Send money anywhere. One account. More Control."
+                    className="w-full h-auto block"
+                  />
+                </div>
+
+                {/* Beyond Borders. Beyond Limits. Section */}
+                <div className="w-full pt-16 pb-20 md:pt-[120px] md:pb-[120px]">
+                  <div className="max-w-4xl mx-auto px-6 sm:px-10 md:px-12 text-center">
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight md:whitespace-nowrap">
+                      Beyond Borders. Beyond Limits.
+                    </h3>
+                    <p className="mt-4 text-base sm:text-lg md:text-xl text-white/60 font-light leading-relaxed max-w-2xl mx-auto">
+                      Empowering people to move money globally with greater simplicity and confidence.
+                    </p>
+                  </div>
+
+                  {/* Full-Width Showcase Image on #08002E */}
+                  <div className="w-full mt-8 md:mt-12">
+                    <img
+                      src="/assets/aistudio/2Desktop_-_1_4e901d44.png"
+                      alt="WorldFirst global business account, personal zero-fee transfer, and local wallet payouts"
+                      className="w-full h-auto block"
+                    />
+                  </div>
+                </div>
+
+                {/* Problem & Solution Section on #08002E */}
+                <div className="relative w-full text-white overflow-hidden pb-20 md:pb-[120px]">
+                  {/* Header - Left-Right Split Matching Discovering Problems */}
+                  <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start md:items-end">
+                      <h3 className="md:col-span-9 text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight text-left">
+                        Simplifying Complexity, One Experience at a Time
+                      </h3>
+                      <p className="md:col-span-3 text-sm md:text-base text-white/60 font-light leading-relaxed text-left">
+                        Tackling usability challenges with thoughtful solutions that make sending money abroad easier and more intuitive.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Connected Problem & Solution Architecture */}
+                  <div className="relative w-full mt-16 md:mt-[120px]">
+                    {/* Subtle Orbital Ring Background (Desktop) */}
+                    <div
+                      aria-hidden="true"
+                      className="hidden md:block pointer-events-none select-none absolute left-1/2 -translate-x-1/2 top-[210px] w-[760px] lg:w-[960px] aspect-square z-0"
+                    >
+                      <svg viewBox="0 0 960 960" fill="none" className="w-full h-full">
+                        <defs>
+                          <linearGradient id="problemSolutionOrbitFade" x1="480" y1="0" x2="480" y2="860" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+                            <stop offset="58%" stopColor="#FFFFFF" stopOpacity="0.12" />
+                            <stop offset="86%" stopColor="#FFFFFF" stopOpacity="0.04" />
+                            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="480"
+                          cy="480"
+                          r="476"
+                          stroke="url(#problemSolutionOrbitFade)"
+                          strokeWidth="1.25"
+                        />
+                        {/* Top, Left, and Right Orbit Square Markers */}
+                        <rect x="475" y="-1" width="10" height="10" rx="1.5" fill="rgba(255,255,255,0.16)" />
+                        <rect x="0" y="438" width="10" height="10" rx="1.5" fill="rgba(255,255,255,0.16)" />
+                        <rect x="950" y="438" width="10" height="10" rx="1.5" fill="rgba(255,255,255,0.16)" />
+                      </svg>
+                    </div>
+
+                    {/* Desktop 3-Column Connected Architecture */}
+                    <div className="hidden md:grid relative z-10 max-w-[1240px] mx-auto px-6 lg:px-12 grid-cols-3 gap-6 lg:gap-12 items-start">
+                      {/* Left Column: PROBLEM 1 */}
+                      <div className="flex flex-col items-center">
+                        <div className="flex flex-col items-center">
+                          <div className="h-[58px] border-l border-dashed border-white/20" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-white/30 -mt-[3px]" />
+                        </div>
+
+                        <div className="w-full max-w-[340px] h-[390px] lg:h-[420px] rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 lg:p-8 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 bg-[#FF0051] inline-block shrink-0" />
+                              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                                PROBLEM 1
+                              </span>
+                            </div>
+                            <h4 className="mt-6 text-[22px] lg:text-[25px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                              Simplifying the Way People Send Money
+                            </h4>
+                          </div>
+                          <p className="text-[13px] lg:text-[13.5px] leading-[1.6] text-white/65 font-normal">
+                            Users may struggle with money transfers due to complex steps, unclear exchange rates, hidden fees, and uncertainty about when their money will arrive.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Center Column: Dashed Line + SOLUTION */}
+                      <div className="flex flex-col items-center relative">
+                        <div className="relative flex flex-col items-center w-full">
+                          <div className="h-[396px] border-l border-dashed border-white/20" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-white/30 -mt-[3px]" />
+                        </div>
+
+                        <div className="w-full max-w-[340px] rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 lg:p-8 flex flex-col justify-between min-h-[410px]">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 bg-[#4ADE80] inline-block shrink-0" />
+                              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                                SOLUTION
+                              </span>
+                            </div>
+                            <h4 className="mt-6 text-[22px] lg:text-[25px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                              Less Complexity, More Confidence
+                            </h4>
+                          </div>
+
+                          <div className="mt-10">
+                            <div className="flex items-start gap-3.5 pb-5 border-b border-white/10">
+                              <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 text-white/85 mt-0.5">
+                                <ShieldCheck className="w-[17px] h-[17px]" strokeWidth={1.6} />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-[13.5px] font-medium text-white leading-snug">
+                                  Guided Verification Journey
+                                </div>
+                                <p className="text-[12px] text-white/60 leading-relaxed mt-1">
+                                  A guided verification journey with clear instructions and progress visibility.
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-start gap-3.5 pt-5">
+                              <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 text-white/85 mt-0.5">
+                                <Send className="w-[16px] h-[16px]" strokeWidth={1.6} />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-[13.5px] font-medium text-white leading-snug">
+                                  Streamlined Transfer Experience
+                                </div>
+                                <p className="text-[12px] text-white/60 leading-relaxed mt-1">
+                                  A streamlined transfer experience with transparent pricing and clear transaction details.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Column: PROBLEM 2 */}
+                      <div className="flex flex-col items-center">
+                        <div className="flex flex-col items-center">
+                          <div className="h-[58px] border-l border-dashed border-white/20" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-white/30 -mt-[3px]" />
+                        </div>
+
+                        <div className="w-full max-w-[340px] h-[390px] lg:h-[420px] rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 lg:p-8 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 bg-[#FF0051] inline-block shrink-0" />
+                              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                                PROBLEM 2
+                              </span>
+                            </div>
+                            <h4 className="mt-6 text-[22px] lg:text-[25px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                              Making Verification Feel Effortless
+                            </h4>
+                          </div>
+                          <p className="text-[13px] lg:text-[13.5px] leading-[1.6] text-white/65 font-normal">
+                            Users may find the eKYC process confusing and time-consuming due to multiple verification steps, unclear instructions, and document submission requirements.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mobile Stacked Layout */}
+                    <div className="md:hidden relative z-10 px-6 space-y-6">
+                      <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-7 space-y-8">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-[#FF0051] inline-block shrink-0" />
+                            <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                              PROBLEM 1
+                            </span>
+                          </div>
+                          <h4 className="mt-4 text-[22px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                            Simplifying the Way People Send Money
+                          </h4>
+                        </div>
+                        <p className="text-[13.5px] leading-[1.6] text-white/65">
+                          Users may struggle with money transfers due to complex steps, unclear exchange rates, hidden fees, and uncertainty about when their money will arrive.
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-7 space-y-8">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-[#FF0051] inline-block shrink-0" />
+                            <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                              PROBLEM 2
+                            </span>
+                          </div>
+                          <h4 className="mt-4 text-[22px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                            Making Verification Feel Effortless
+                          </h4>
+                        </div>
+                        <p className="text-[13.5px] leading-[1.6] text-white/65">
+                          Users may find the eKYC process confusing and time-consuming due to multiple verification steps, unclear instructions, and document submission requirements.
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-7">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 bg-[#4ADE80] inline-block shrink-0" />
+                          <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                            SOLUTION
+                          </span>
+                        </div>
+                        <h4 className="mt-4 text-[22px] font-normal tracking-[-0.02em] leading-[1.22] text-white">
+                          Less Complexity, More Confidence
+                        </h4>
+
+                        <div className="mt-8">
+                          <div className="flex items-start gap-3.5 pb-5 border-b border-white/10">
+                            <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 text-white/85 mt-0.5">
+                              <ShieldCheck className="w-[17px] h-[17px]" strokeWidth={1.6} />
+                            </div>
+                            <div>
+                              <div className="text-[13.5px] font-medium text-white">Guided Verification Journey</div>
+                              <p className="text-[12px] text-white/60 leading-relaxed mt-1">
+                                A guided verification journey with clear instructions and progress visibility.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-3.5 pt-5">
+                            <div className="w-10 h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center shrink-0 text-white/85 mt-0.5">
+                              <Send className="w-[16px] h-[16px]" strokeWidth={1.6} />
+                            </div>
+                            <div>
+                              <div className="text-[13.5px] font-medium text-white">Streamlined Transfer Experience</div>
+                              <p className="text-[12px] text-white/60 leading-relaxed mt-1">
+                                A streamlined transfer experience with transparent pricing and clear transaction details.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Understanding the Needs Behind Every Journey Section (#0E0539) */}
+                <div className="w-full bg-[#0E0539] text-white py-20 md:py-[120px]">
+                  <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                    {/* Left-Aligned Title */}
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight text-left max-w-3xl">
+                      Understanding the Needs Behind Every Journey
+                    </h3>
+
+                    {/* Staggered 2-Card Insight Composition */}
+                    <div className="mt-14 md:mt-20 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start">
+                      {/* INSIGHT 01 (Top-Left) */}
+                      <div className="md:col-span-5 rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 sm:p-8 lg:p-9 min-h-[340px] lg:min-h-[370px] flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-[#FF0051] shadow-[0_0_10px_rgba(255,0,81,0.75)] inline-block shrink-0" />
+                            <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                              INSIGHT 01
+                            </span>
+                          </div>
+                          <h4 className="mt-6 text-[22px] lg:text-[26px] font-normal tracking-[-0.02em] leading-[1.24] text-white">
+                            Speed and Reliability Matter
+                          </h4>
+                        </div>
+
+                        <div className="mt-14">
+                          <div className="flex items-baseline gap-2.5 flex-wrap">
+                            <span className="text-5xl lg:text-[54px] font-light tracking-[-0.03em] text-white leading-none tabular-nums">
+                              86%
+                            </span>
+                            <span className="text-[12px] lg:text-[13px] text-white/55 font-normal">
+                              / fast and predictable transfers
+                            </span>
+                          </div>
+
+                          {/* Luminous Gradient Progress Bar (86%) */}
+                          <div className="mt-7 relative h-3 rounded-full bg-white/[0.07] border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] flex items-center">
+                            {/* Soft Outer Bloom */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '86%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+                              className="absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C026D3] to-[#FF0051] blur-md opacity-65 pointer-events-none"
+                            />
+                            {/* Crisp Luminous Core Fill */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '86%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+                              className="relative h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#D946EF] to-[#FF0051] shadow-[0_0_16px_rgba(255,0,81,0.55),0_0_28px_rgba(168,85,247,0.35)] overflow-hidden"
+                            >
+                              <div className="absolute inset-x-0 top-0 h-[1px] bg-white/40" />
+                            </motion.div>
+                            {/* Dark Glowing Badge with #FF0051 Ring */}
+                            <motion.div
+                              initial={{ left: '0%', opacity: 0.5, scale: 0.9 }}
+                              whileInView={{ left: '86%', opacity: 1, scale: 1 }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+                              className="absolute -translate-x-1/2 w-11 h-11 rounded-full bg-[#0E0539] text-white border-[1.5px] border-[#FF0051] ring-4 ring-[#FF0051]/15 shadow-[0_0_18px_rgba(255,0,81,0.6),0_6px_18px_rgba(0,0,0,0.65)] flex items-center justify-center text-[11px] font-semibold tracking-tight tabular-nums select-none z-10"
+                            >
+                              86%
+                            </motion.div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* INSIGHT 02 (Staggered Lower-Right) */}
+                      <div className="md:col-span-6 md:col-start-7 md:mt-[180px] lg:mt-[210px] rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 sm:p-8 lg:p-9 min-h-[320px] lg:min-h-[345px] flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-[#FF0051] shadow-[0_0_10px_rgba(255,0,81,0.75)] inline-block shrink-0" />
+                            <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                              INSIGHT 02
+                            </span>
+                          </div>
+                          <h4 className="mt-6 text-[22px] lg:text-[26px] font-normal tracking-[-0.02em] leading-[1.24] text-white max-w-md">
+                            Accessibility and Language Preferences
+                          </h4>
+                        </div>
+
+                        <div className="mt-14">
+                          <div className="flex items-baseline gap-2.5 flex-wrap">
+                            <span className="text-5xl lg:text-[54px] font-light tracking-[-0.03em] text-white leading-none tabular-nums">
+                              54%
+                            </span>
+                            <span className="text-[12px] lg:text-[13px] text-white/55 font-normal">
+                              / familiar language
+                            </span>
+                          </div>
+
+                          {/* Luminous Gradient Progress Bar (54%) */}
+                          <div className="mt-7 relative h-3 rounded-full bg-white/[0.07] border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] flex items-center">
+                            {/* Soft Outer Bloom */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '54%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+                              className="absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C026D3] to-[#FF0051] blur-md opacity-65 pointer-events-none"
+                            />
+                            {/* Crisp Luminous Core Fill */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '54%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+                              className="relative h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#D946EF] to-[#FF0051] shadow-[0_0_16px_rgba(255,0,81,0.55),0_0_28px_rgba(168,85,247,0.35)] overflow-hidden"
+                            >
+                              <div className="absolute inset-x-0 top-0 h-[1px] bg-white/40" />
+                            </motion.div>
+                            {/* Dark Glowing Badge with #FF0051 Ring */}
+                            <motion.div
+                              initial={{ left: '0%', opacity: 0.5, scale: 0.9 }}
+                              whileInView={{ left: '54%', opacity: 1, scale: 1 }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+                              className="absolute -translate-x-1/2 w-11 h-11 rounded-full bg-[#0E0539] text-white border-[1.5px] border-[#FF0051] ring-4 ring-[#FF0051]/15 shadow-[0_0_18px_rgba(255,0,81,0.6),0_6px_18px_rgba(0,0,0,0.65)] flex items-center justify-center text-[11px] font-semibold tracking-tight tabular-nums select-none z-10"
+                            >
+                              54%
+                            </motion.div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* INSIGHT 03 (Left, Same Column Placement as INSIGHT 01) */}
+                      <div className="md:col-span-5 md:col-start-1 md:-mt-[100px] lg:-mt-[120px] rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-sm p-7 sm:p-8 lg:p-9 min-h-[340px] lg:min-h-[370px] flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-[#FF0051] shadow-[0_0_10px_rgba(255,0,81,0.75)] inline-block shrink-0" />
+                            <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-white/55">
+                              INSIGHT 03
+                            </span>
+                          </div>
+                          <h4 className="mt-6 text-[22px] lg:text-[26px] font-normal tracking-[-0.02em] leading-[1.24] text-white">
+                            Frequent Monthly Transfers
+                          </h4>
+                        </div>
+
+                        <div className="mt-14">
+                          <div className="flex items-baseline gap-2.5 flex-wrap">
+                            <span className="text-5xl lg:text-[54px] font-light tracking-[-0.03em] text-white leading-none tabular-nums">
+                              76%
+                            </span>
+                            <span className="text-[12px] lg:text-[13px] text-white/55 font-normal">
+                              / monthly remittances
+                            </span>
+                          </div>
+
+                          {/* Luminous Gradient Progress Bar (76%) */}
+                          <div className="mt-7 relative h-3 rounded-full bg-white/[0.07] border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] flex items-center">
+                            {/* Soft Outer Bloom */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '76%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                              className="absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C026D3] to-[#FF0051] blur-md opacity-65 pointer-events-none"
+                            />
+                            {/* Crisp Luminous Core Fill */}
+                            <motion.div
+                              initial={{ width: '0%' }}
+                              whileInView={{ width: '76%' }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                              className="relative h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#D946EF] to-[#FF0051] shadow-[0_0_16px_rgba(255,0,81,0.55),0_0_28px_rgba(168,85,247,0.35)] overflow-hidden"
+                            >
+                              <div className="absolute inset-x-0 top-0 h-[1px] bg-white/40" />
+                            </motion.div>
+                            {/* Dark Glowing Badge with #FF0051 Ring */}
+                            <motion.div
+                              initial={{ left: '0%', opacity: 0.5, scale: 0.9 }}
+                              whileInView={{ left: '76%', opacity: 1, scale: 1 }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                              className="absolute -translate-x-1/2 w-11 h-11 rounded-full bg-[#0E0539] text-white border-[1.5px] border-[#FF0051] ring-4 ring-[#FF0051]/15 shadow-[0_0_18px_rgba(255,0,81,0.6),0_6px_18px_rgba(0,0,0,0.65)] flex items-center justify-center text-[11px] font-semibold tracking-tight tabular-nums select-none z-10"
+                            >
+                              76%
+                            </motion.div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Closing Thank You Section */}
+                <div className="w-full bg-white text-[#08002E] py-24 md:py-[140px]">
+                  <div className="max-w-4xl mx-auto px-6 sm:px-10 md:px-12 text-center">
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-[#08002E] leading-tight">
+                      Thank you.
+                    </h3>
+                  </div>
+                </div>
+              </div>
+                </>
+              )}
+
+              {activeProjectId === 2 && (
+                <div className="w-full text-white">
+                  {/* Header Image (sc1 1) - Clean Hard Bottom Edge */}
+                  <div className="w-full overflow-hidden bg-[#111111]">
+                    <img
+                      src="/assets/aistudio/sc1_1_fe6dc5ee.png"
+                      alt="Bettr financial technology website header preview"
+                      className="w-full h-auto block"
+                    />
+                  </div>
+
+                  {/* Project Overview Section (sc2 Layout with Bettr Content) */}
+                  <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12 py-16 md:py-[120px]">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-start">
+                      {/* Left Side: Heading + Summary */}
+                      <div className="md:col-span-6">
+                        <div className="inline-flex items-start gap-2">
+                          <h2 className="text-3xl sm:text-4xl font-display font-semibold tracking-tight text-white leading-tight">
+                            Project Overview
+                          </h2>
+                          <span className="inline-flex items-center gap-1.5 mt-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block" />
+                            <span className="w-2 h-2 rounded-full bg-white inline-block" />
+                          </span>
+                        </div>
+                        <p className="mt-6 text-base sm:text-lg text-white/75 font-light leading-relaxed max-w-lg">
+                          Bettr is a financial technology company that provides innovative financial solutions to businesses. The project focuses on creating a digital experience that communicates its services, strengthens its brand presence and makes financial solutions easier for businesses to understand.
+                        </p>
+                      </div>
+
+                      {/* Right Side: Project Metadata Table */}
+                      <div className="md:col-span-5 md:col-start-8 w-full">
+                        <div className="flex items-baseline gap-6 pb-5 border-b border-white/10">
+                          <span className="text-sm sm:text-base text-white/45 font-light w-32 sm:w-36 shrink-0">
+                            Project name
+                          </span>
+                          <span className="text-sm sm:text-base text-white/90 font-normal">
+                            Bettr
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-6 py-5 border-b border-white/10">
+                          <span className="text-sm sm:text-base text-white/45 font-light w-32 sm:w-36 shrink-0">
+                            Project type
+                          </span>
+                          <span className="text-sm sm:text-base text-white/90 font-normal">
+                            Web/ responsive
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-6 py-5 border-b border-white/10">
+                          <span className="text-sm sm:text-base text-white/45 font-light w-32 sm:w-36 shrink-0">
+                            Scope
+                          </span>
+                          <span className="text-sm sm:text-base text-white/90 font-normal">
+                            Entire website UI/UX
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-6 pt-5">
+                          <span className="text-sm sm:text-base text-white/45 font-light w-32 sm:w-36 shrink-0">
+                            Published
+                          </span>
+                          <span className="text-sm sm:text-base text-white/90 font-normal">
+                            2026
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* sc3 Two-Card Visual - Transparent Full-Width on #111111 */}
+                  <div className="w-full pb-20 md:pb-[120px]">
+                    <img
+                      src="/assets/aistudio/sc3_24dd0d21.png"
+                      alt="Bettr brand mark and business owners photography"
+                      className="w-full h-auto block"
+                    />
+                  </div>
+
+                  {/* Design Process Section (sc4 Style with Bettr Purple) */}
+                  <div className="w-full pb-20 md:pb-[120px]">
+                    {/* Header: Design Process + Purple/White Dots + Extending Rule */}
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <div className="flex items-center gap-6">
+                        <div className="inline-flex items-start gap-2 shrink-0">
+                          <h3 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-white leading-tight">
+                            Design Process
+                          </h3>
+                          <span className="inline-flex items-center gap-1.5 mt-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block" />
+                            <span className="w-2 h-2 rounded-full bg-white inline-block" />
+                          </span>
+                        </div>
+                        <div className="flex-1 h-[1px] bg-white/15" />
+                      </div>
+                    </div>
+
+                    {/* Desktop 6-Column Checkerboard Process Grid */}
+                    <div className="hidden md:block relative w-full mt-12">
+                      {/* Full-bleed subtle horizontal rules aligned to grid rows */}
+                      <div className="max-w-[1360px] mx-auto px-8 lg:px-14">
+                        {/* Top Spacer Row with Fading Vertical Grid Lines */}
+                        <div className="grid grid-cols-6 h-16 lg:h-20 border-b border-white/[0.07]">
+                          {[0, 1, 2, 3, 4, 5].map((col) => (
+                            <div
+                              key={`top-${col}`}
+                              className={`relative h-full border-l border-white/[0.05] ${col === 5 ? 'border-r border-white/[0.05]' : ''}`}
+                            />
+                          ))}
+                        </div>
+
+                        {/* Row 1 of Steps: 1, 2, 3 in columns 1, 3, 5 */}
+                        <div className="grid grid-cols-6 border-b border-white/[0.07]">
+                          {/* Col 1: 1 Discovery */}
+                          <div className="group/cell relative aspect-square border-l border-white/[0.07] bg-white/[0.015] hover:bg-white/[0.06] transition-colors duration-300 p-4 lg:p-5 flex items-center justify-center">
+                            <span className="absolute -top-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -top-[2px] -right-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -bottom-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -bottom-[2px] -right-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute top-3.5 left-4 text-xs text-white/40 group-hover/cell:text-white/70 transition-colors font-light">
+                              1
+                            </span>
+                            <span className="text-sm lg:text-base font-normal text-white/90 text-center leading-snug">
+                              Discovery
+                            </span>
+                          </div>
+
+                          {/* Col 2: Empty */}
+                          <div className="relative aspect-square border-l border-white/[0.07]" />
+
+                          {/* Col 3: 2 Information Architecture */}
+                          <div className="group/cell relative aspect-square border-l border-white/[0.07] bg-white/[0.015] hover:bg-white/[0.06] transition-colors duration-300 p-4 lg:p-5 flex items-center justify-center">
+                            <span className="absolute -top-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -top-[2px] -right-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -bottom-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute -bottom-[2px] -right-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute top-3.5 left-4 text-xs text-white/40 group-hover/cell:text-white/70 transition-colors font-light">
+                              2
+                            </span>
+                            <span className="text-sm lg:text-base font-normal text-white/90 text-center leading-snug">
+                              Information Architecture
+                            </span>
+                          </div>
+
+                          {/* Col 4: Empty */}
+                          <div className="relative aspect-square border-l border-white/[0.07]" />
+
+                          {/* Col 5: 3 Ideation */}
+                          <div className="group/cell relative aspect-square border-l border-white/[0.07] bg-white/[0.015] hover:bg-white/[0.06] transition-colors duration-300 p-4 lg:p-5 flex items-center justify-center">
+                            <span className="absolute -top-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/80" />
+                            <span className="absolute top-3.5 left-4 text-xs text-white/40 group-hover/cell:text-white/70 transition-colors font-light">
+                              3
+                            </span>
+                            <span className="text-sm lg:text-base font-normal text-white/90 text-center leading-snug">
+                              Ideation
+                            </span>
+                          </div>
+
+                          {/* Col 6: Empty */}
+                          <div className="relative aspect-square border-l border-r border-white/[0.07]" />
+                        </div>
+
+                        {/* Row 2 of Steps: 4, 5 in columns 2, 4 */}
+                        <div className="grid grid-cols-6 border-b border-white/[0.07]">
+                          {/* Col 1: Empty */}
+                          <div className="relative aspect-square border-l border-white/[0.07]" />
+
+                          {/* Col 2: 4 UI Design & Prototyping */}
+                          <div className="group/cell relative aspect-square border-l border-white/[0.07] bg-[#2D2D2F] hover:bg-[#3A3A3E] transition-colors duration-300 p-4 lg:p-5 flex items-center justify-center">
+                            <span className="absolute top-3.5 left-4 text-xs text-white/50 group-hover/cell:text-white/80 transition-colors font-light">
+                              4
+                            </span>
+                            <span className="text-sm lg:text-base font-normal text-white text-center leading-snug">
+                              UI Design &amp; Prototyping
+                            </span>
+                          </div>
+
+                          {/* Col 3: Empty */}
+                          <div className="relative aspect-square border-l border-white/[0.07]" />
+
+                          {/* Col 4: 5 Handover & Delivery (Bettr Purple Highlight) */}
+                          <div className="group/cell relative aspect-square border-l border-white/[0.07] bg-[#7C3AED] hover:bg-[#8B5CF6] transition-colors duration-300 p-4 lg:p-5 flex items-center justify-center">
+                            <span className="absolute -top-[2px] -left-[2px] w-[4px] h-[4px] rounded-full bg-white/90" />
+                            <span className="absolute -top-[2px] -right-[2px] w-[4px] h-[4px] rounded-full bg-white/90" />
+                            <span className="absolute top-3.5 left-4 text-xs text-white/75 group-hover/cell:text-white transition-colors font-light">
+                              5
+                            </span>
+                            <span className="text-sm lg:text-base font-medium text-white text-center leading-snug">
+                              Handover &amp; Delivery
+                            </span>
+                          </div>
+
+                          {/* Col 5: Empty */}
+                          <div className="relative aspect-square border-l border-white/[0.07]" />
+
+                          {/* Col 6: Empty */}
+                          <div className="relative aspect-square border-l border-r border-white/[0.07]" />
+                        </div>
+
+                        {/* Bottom Spacer Row */}
+                        <div className="grid grid-cols-6 h-16 lg:h-20">
+                          {[0, 1, 2, 3, 4, 5].map((col) => (
+                            <div
+                              key={`bottom-${col}`}
+                              className={`relative h-full border-l border-white/[0.05] ${col === 5 ? 'border-r border-white/[0.05]' : ''}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mobile Grid */}
+                    <div className="md:hidden px-6 mt-10 grid grid-cols-2 gap-3">
+                      <div className="aspect-square border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] transition-colors p-4 relative flex items-center justify-center">
+                        <span className="absolute top-3 left-3.5 text-xs text-white/40">1</span>
+                        <span className="text-sm text-white/90 text-center">Discovery</span>
+                      </div>
+                      <div className="aspect-square border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] transition-colors p-4 relative flex items-center justify-center">
+                        <span className="absolute top-3 left-3.5 text-xs text-white/40">2</span>
+                        <span className="text-sm text-white/90 text-center">Information Architecture</span>
+                      </div>
+                      <div className="aspect-square border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] transition-colors p-4 relative flex items-center justify-center">
+                        <span className="absolute top-3 left-3.5 text-xs text-white/40">3</span>
+                        <span className="text-sm text-white/90 text-center">Ideation</span>
+                      </div>
+                      <div className="aspect-square border border-white/10 bg-[#2D2D2F] hover:bg-[#3A3A3E] transition-colors p-4 relative flex items-center justify-center">
+                        <span className="absolute top-3 left-3.5 text-xs text-white/50">4</span>
+                        <span className="text-sm text-white text-center">UI Design &amp; Prototyping</span>
+                      </div>
+                      <div className="col-span-2 py-10 border border-[#7C3AED] bg-[#7C3AED] hover:bg-[#8B5CF6] transition-colors p-4 relative flex items-center justify-center">
+                        <span className="absolute top-3 left-3.5 text-xs text-white/75">5</span>
+                        <span className="text-sm font-medium text-white text-center">Handover &amp; Delivery</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Colours Section (Same Header Style as Design Process + sc5 Image) */}
+                  <div className="w-full pb-20 md:pb-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <div className="flex items-center gap-6">
+                        <div className="inline-flex items-start gap-2 shrink-0">
+                          <h3 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-white leading-tight">
+                            Colours
+                          </h3>
+                          <span className="inline-flex items-center gap-1.5 mt-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block" />
+                            <span className="w-2 h-2 rounded-full bg-white inline-block" />
+                          </span>
+                        </div>
+                        <div className="flex-1 h-[1px] bg-white/15" />
+                      </div>
+
+                      <div className="mt-12 md:mt-16 w-full">
+                        <img
+                          src="/assets/aistudio/sc5_bc476275.png"
+                          alt="Bettr colour system including Inclusive Purple, Bettr Blue, Bettr Indigo, Bettr Black, Accent Blue, Grey, and White"
+                          className="w-full h-auto block"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Website Preview Section (Same Title Style as Colours + sc7 Image) */}
+                  <div className="w-full pb-20 md:pb-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <div className="flex items-center gap-6">
+                        <div className="inline-flex items-start gap-2 shrink-0">
+                          <h3 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-white leading-tight">
+                            Website Preview
+                          </h3>
+                          <span className="inline-flex items-center gap-1.5 mt-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block" />
+                            <span className="w-2 h-2 rounded-full bg-white inline-block" />
+                          </span>
+                        </div>
+                        <div className="flex-1 h-[1px] bg-white/15" />
+                      </div>
+
+                      <div className="mt-12 md:mt-16 w-full rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl">
+                        <img
+                          src="/assets/aistudio/sc7_eaa7aa02.png"
+                          alt="Bettr full desktop and mobile website preview"
+                          className="w-full h-auto block"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Roadmap Section (Same Style + sc8 Image) */}
+                  <div className="w-full pb-20 md:pb-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <div className="flex items-center gap-6">
+                        <div className="inline-flex items-start gap-2 shrink-0">
+                          <h3 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-white leading-tight">
+                            Roadmap
+                          </h3>
+                          <span className="inline-flex items-center gap-1.5 mt-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7C3AED] inline-block" />
+                            <span className="w-2 h-2 rounded-full bg-white inline-block" />
+                          </span>
+                        </div>
+                        <div className="flex-1 h-[1px] bg-white/15" />
+                      </div>
+
+                      <div className="mt-12 md:mt-16 w-full">
+                        <img
+                          src="/assets/aistudio/sc8_4a828ba0.png"
+                          alt="Bettr website information architecture roadmap"
+                          className="w-full h-auto block"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tablet Showcase Section (sc6 Image Only) */}
+                  <div className="w-full overflow-hidden bg-[#090809]">
+                    <img
+                      src="/assets/aistudio/sc6_c01c4c5a.png"
+                      alt="Bettr website displayed on a handheld tablet"
+                      className="w-full h-auto block"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeProjectId === 3 && (
+                <div className="w-full bg-white">
+                  <div className="relative w-full overflow-hidden">
+                    <img
+                      src="/assets/aistudio/Group_14_9df311c9.png"
+                      alt="RHB Bank MyHome App - Making Home Financing Simpler Through Digital Experiences"
+                      className="w-full h-auto block"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-14 sm:h-20 bg-gradient-to-t from-white via-white/90 to-transparent pointer-events-none" />
+                  </div>
+
+                  {/* Project Timeline Section (White Background + #6CCEE6 Accent) */}
+                  <div className="w-full bg-white text-[#111111] py-20 md:py-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      {/* Left-Right Header Matching Discovering Problems (75/25 Split) */}
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start md:items-end">
+                        <h2 className="md:col-span-9 text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-[#111111] leading-tight text-left">
+                          Project Timeline
+                        </h2>
+                        <p className="md:col-span-3 text-sm md:text-base text-[#6B7280] font-normal leading-relaxed text-left">
+                          The timeline is structured into phases, with each phase highlighting the tasks involved, their duration, and the outcomes.
+                        </p>
+                      </div>
+
+                      {/* 3-Column Timeline Phases */}
+                      <div className="mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-0">
+                        {/* Column 1: Research */}
+                        <div className="md:pr-8 lg:pr-10 md:border-r md:border-[#E5E7EB]">
+                          <div className="flex items-center justify-between">
+                            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#6CCEE6] to-[#0067B1] flex items-center justify-center text-white">
+                              <Search className="w-4 h-4" strokeWidth={1.8} />
+                            </div>
+                            <span className="text-base sm:text-lg font-normal text-[#6CCEE6]">
+                              3-4 weeks
+                            </span>
+                          </div>
+
+                          <h3 className="mt-8 text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
+                            Research
+                          </h3>
+
+                          <div className="mt-6 flex flex-wrap gap-2.5">
+                            <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                              User research
+                            </span>
+                            <span className="px-4 py-2.5 rounded-full bg-[#6CCEE6] text-white text-xs sm:text-[13px] font-normal leading-none">
+                              Competitive analysis
+                            </span>
+                            <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                              Site map
+                            </span>
+                            <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                              User flow
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Column 2: Discovery (Staggered Lower) */}
+                        <div className="md:px-8 lg:px-10 md:border-r md:border-[#E5E7EB] flex flex-col justify-between pt-8 md:pt-0 border-t md:border-t-0 border-[#E5E7EB]">
+                          <div className="flex items-center justify-between">
+                            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#6CCEE6] to-[#0067B1] flex items-center justify-center text-white">
+                              <PenTool className="w-4 h-4" strokeWidth={1.8} />
+                            </div>
+                            <span className="text-base sm:text-lg font-normal text-[#6CCEE6]">
+                              2-3 weeks
+                            </span>
+                          </div>
+
+                          <div className="mt-8 md:mt-40">
+                            <h3 className="text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
+                              Discovery
+                            </h3>
+
+                            <div className="mt-6 flex flex-wrap gap-2.5">
+                              <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                                Low-Fidelity
+                              </span>
+                              <span className="px-4 py-2.5 rounded-full bg-[#6CCEE6] text-white text-xs sm:text-[13px] font-normal leading-none">
+                                High-Fidelity Mockups
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Column 3: Solution */}
+                        <div className="md:pl-8 lg:pl-10 pt-8 md:pt-0 border-t md:border-t-0 border-[#E5E7EB]">
+                          <div className="flex items-center justify-between">
+                            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#6CCEE6] to-[#0067B1] flex items-center justify-center text-white">
+                              <Lightbulb className="w-4 h-4" strokeWidth={1.8} />
+                            </div>
+                            <span className="text-base sm:text-lg font-normal text-[#6CCEE6]">
+                              2-3 weeks
+                            </span>
+                          </div>
+
+                          <h3 className="mt-8 text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]">
+                            Solution
+                          </h3>
+
+                          <div className="mt-6 flex flex-wrap gap-2.5">
+                            <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                              Interactive Prototype
+                            </span>
+                            <span className="px-4 py-2.5 rounded-full bg-[#6CCEE6] text-white text-xs sm:text-[13px] font-normal leading-none">
+                              Test with Users
+                            </span>
+                            <span className="px-4 py-2.5 rounded-full bg-[#F3F4F6] text-[#111111] text-xs sm:text-[13px] font-normal leading-none">
+                              Gather Feedback
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Studio Display Showcase with RHB Mortgage Screen (cs1) */}
+                  <div className="relative w-full overflow-hidden bg-white">
+                    <img
+                      src="/assets/aistudio/image_260cb082.png"
+                      alt="Desktop display mockup"
+                      className="w-full h-auto block"
+                    />
+                    <div className="absolute left-[7.14%] top-[5.26%] w-[85.56%] h-[62.95%] overflow-hidden bg-white">
+                      <img
+                        src="/assets/aistudio/cs1_3c8bd024.png"
+                        alt="RHB Mortgage instant approval website interface"
+                        className="w-full h-full object-cover object-top block"
+                      />
+                    </div>
+                  </div>
+
+                  {/* User Flow Section (White Background + Minimal Neutral Grey Diagram) */}
+                  <div className="w-full bg-white text-[#111111] py-20 md:py-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-[#111111] leading-tight text-left">
+                        User Flow
+                      </h2>
+
+                      {/* Desktop Horizontal Branching Flow (1120x320 Coordinate Space) */}
+                      <div className="hidden md:block mt-14 lg:mt-20">
+                        <div className="relative w-full aspect-[1120/320]">
+                          <svg
+                            viewBox="0 0 1120 320"
+                            fill="none"
+                            aria-hidden="true"
+                            className="absolute inset-0 w-full h-full pointer-events-none"
+                          >
+                            <g stroke="#D4D4D8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                              {/* Home -> Login */}
+                              <path d="M 64 160 L 130 160 Q 152 160 152 138 L 152 98 Q 152 76 174 76 L 248 76" />
+                              {/* Home -> Register */}
+                              <path d="M 64 160 L 130 160 Q 152 160 152 182 L 152 222 Q 152 244 174 244 L 248 244" />
+
+                              {/* Login -> Hub */}
+                              <path d="M 248 76 L 326 76 Q 348 76 348 98 L 348 138 Q 348 160 370 160 L 420 160" />
+                              {/* Register -> Hub */}
+                              <path d="M 248 244 L 326 244 Q 348 244 348 222 L 348 182 Q 348 160 370 160 L 420 160" />
+
+                              {/* Hub -> Mortgage Details */}
+                              <path d="M 420 160 L 476 160 Q 498 160 498 138 L 498 98 Q 498 76 520 76 L 622 76" />
+                              {/* Hub -> Calculator */}
+                              <path d="M 420 160 L 476 160 Q 498 160 498 182 L 498 222 Q 498 244 520 244 L 622 244" />
+
+                              {/* Calculator -> Check Result */}
+                              <path d="M 622 244 L 838 244" />
+
+                              {/* Mortgage Details -> Apply Loan */}
+                              <path d="M 622 76 L 926 76 Q 948 76 948 98 L 948 138 Q 948 160 970 160 L 1052 160" />
+                              {/* Check Result -> Apply Loan */}
+                              <path d="M 838 244 L 926 244 Q 948 244 948 222 L 948 182 Q 948 160 970 160 L 1052 160" />
+                            </g>
+                          </svg>
+
+                          {/* Home */}
+                          <div
+                            style={{ left: '5.714%', top: '50%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Home
+                          </div>
+
+                          {/* Login */}
+                          <div
+                            style={{ left: '22.143%', top: '23.75%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Login
+                          </div>
+
+                          {/* Register */}
+                          <div
+                            style={{ left: '22.143%', top: '76.25%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Register
+                          </div>
+
+                          {/* Center Merge/Split Hub */}
+                          <div
+                            style={{ left: '37.5%', top: '50%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 lg:w-16 lg:h-16 rounded-2xl overflow-hidden shadow-[0_8px_20px_-6px_rgba(24,24,27,0.22)]"
+                          >
+                            <img
+                              src="/assets/aistudio/Mask_group_7242a4ba.png"
+                              alt="RHB hub"
+                              className="w-full h-full object-cover block"
+                            />
+                          </div>
+
+                          {/* Mortgage Details */}
+                          <div
+                            style={{ left: '55.536%', top: '23.75%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Mortgage Details
+                          </div>
+
+                          {/* Calculator */}
+                          <div
+                            style={{ left: '55.536%', top: '76.25%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Calculator
+                          </div>
+
+                          {/* Check Result */}
+                          <div
+                            style={{ left: '74.821%', top: '76.25%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Check Result
+                          </div>
+
+                          {/* Apply Loan */}
+                          <div
+                            style={{ left: '93.929%', top: '50%' }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs lg:text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          >
+                            Apply Loan
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Mobile Vertical Branching Flow */}
+                      <div className="md:hidden mt-10 flex flex-col items-center">
+                        <div className="px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-sm font-medium">
+                          Home
+                        </div>
+
+                        <div className="w-[1.5px] h-5 bg-[#D4D4D8]" />
+                        <div className="w-44 h-[1.5px] bg-[#D4D4D8]" />
+                        <div className="w-44 flex justify-between">
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
+                          <div className="flex justify-center">
+                            <span className="px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-sm font-medium">
+                              Login
+                            </span>
+                          </div>
+                          <div className="flex justify-center">
+                            <span className="px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-sm font-medium">
+                              Register
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="w-44 flex justify-between">
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                        </div>
+                        <div className="w-44 h-[1.5px] bg-[#D4D4D8]" />
+                        <div className="w-[1.5px] h-5 bg-[#D4D4D8]" />
+
+                        <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-[0_8px_20px_-6px_rgba(24,24,27,0.22)]">
+                          <img
+                            src="/assets/aistudio/Mask_group_7242a4ba.png"
+                            alt="RHB hub"
+                            className="w-full h-full object-cover block"
+                          />
+                        </div>
+
+                        <div className="w-[1.5px] h-5 bg-[#D4D4D8]" />
+                        <div className="w-48 h-[1.5px] bg-[#D4D4D8]" />
+                        <div className="w-48 flex justify-between">
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                          <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 w-full max-w-xs items-start">
+                          <div className="flex flex-col items-center">
+                            <span className="px-4 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs font-medium text-center">
+                              Mortgage Details
+                            </span>
+                            <div className="w-[1.5px] h-[74px] bg-[#D4D4D8]" />
+                          </div>
+                          <div className="flex flex-col items-center">
+                            <span className="px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs font-medium">
+                              Calculator
+                            </span>
+                            <div className="w-[1.5px] h-5 bg-[#D4D4D8]" />
+                            <span className="px-4 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-xs font-medium whitespace-nowrap">
+                              Check Result
+                            </span>
+                            <div className="w-[1.5px] h-4 bg-[#D4D4D8]" />
+                          </div>
+                        </div>
+
+                        <div className="w-48 h-[1.5px] bg-[#D4D4D8]" />
+                        <div className="w-[1.5px] h-5 bg-[#D4D4D8]" />
+
+                        <div className="px-5 py-2.5 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] text-sm font-medium">
+                          Apply Loan
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Problem and Solution Section (Matte Dark #111111 Staggered Layout Matching Reference) */}
+                  <div className="relative w-full bg-[#111111] text-white py-20 md:py-[120px] overflow-hidden">
+                    <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight text-left">
+                        Problem and Solution
+                      </h2>
+
+                      <div className="relative mt-16 md:mt-24">
+                        {/* Subtle Faint Circular Ring in Background (Zero Glow) */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] lg:w-[640px] lg:h-[640px] rounded-full border-[38px] lg:border-[46px] border-white/[0.025]"
+                        />
+
+                        <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-y-12 md:gap-y-0">
+                          {/* Top-Right: Problem */}
+                          <div className="md:col-start-6 md:col-span-7 lg:col-start-7 lg:col-span-6 flex flex-col items-start">
+                            {/* Floating Two-Segment Capsule */}
+                            <div className="inline-flex items-center p-1 rounded-2xl bg-[#FF3B2E] mb-3">
+                              <span className="px-5 py-2 rounded-xl bg-white/35 text-white text-xs sm:text-[13px] font-medium leading-none">
+                                Problem
+                              </span>
+                              <span className="px-5 py-2 rounded-xl text-white/90 text-xs sm:text-[13px] font-normal leading-none">
+                                Solution
+                              </span>
+                            </div>
+
+                            {/* Coral-Red Card (No Author Profile, No Glow) */}
+                            <div className="w-full rounded-2xl sm:rounded-3xl bg-[#FF3B2E] p-7 sm:p-9">
+                              <p className="text-sm sm:text-[15.5px] leading-[1.7] text-white/95 font-normal">
+                                Applying for a mortgage loan can be complicated and overwhelming due to complex financing information, lengthy processes, and extensive documentation, making it difficult for customers to navigate the journey confidently.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Bottom-Left: Solution */}
+                          <div className="md:col-start-1 md:col-span-7 lg:col-start-1 lg:col-span-6 md:-mt-10 lg:-mt-14 flex flex-col items-start">
+                            {/* Floating Two-Segment Capsule */}
+                            <div className="inline-flex items-center p-1 rounded-2xl bg-[#1C1C1E] mb-3">
+                              <span className="px-5 py-2 rounded-xl text-white text-xs sm:text-[13px] font-medium leading-none">
+                                Problem
+                              </span>
+                              <span className="px-5 py-2 rounded-xl bg-white/[0.09] text-white/75 text-xs sm:text-[13px] font-normal leading-none">
+                                Solution
+                              </span>
+                            </div>
+
+                            {/* Matte Dark Card with Overlapping Neon Lime Numbered Badges (No Glow) */}
+                            <div className="w-full rounded-2xl sm:rounded-3xl bg-[#18181A] p-7 sm:p-9 min-h-[240px] sm:min-h-[265px] flex flex-col justify-between">
+                              <div className="flex items-center justify-end pr-4 sm:pr-6">
+                                <span className="relative z-10 w-11 h-11 rounded-full bg-[#C4FF00] text-[#111111] flex items-center justify-center text-sm font-medium select-none">
+                                  1
+                                </span>
+                                <span className="-ml-2.5 w-11 h-11 rounded-full bg-[#242427] text-white/90 flex items-center justify-center text-sm font-normal select-none">
+                                  2
+                                </span>
+                              </div>
+
+                              <p className="mt-10 text-sm sm:text-[15.5px] leading-[1.7] text-white/85 font-normal">
+                                Simplify the mortgage application journey through a seamless digital experience that makes financing information, applications, document submissions, and progress tracking easier and more accessible.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Website Experience Section (#E9EDF0 Matching Image Background) */}
+                  <div className="w-full bg-[#E9EDF0] text-[#111111] pt-20 md:pt-[120px]">
+                    <div className="max-w-6xl mx-auto px-6 sm:px-10 md:px-12 text-center">
+                      <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-[#111111] leading-tight">
+                        Website Experience
+                      </h2>
+                    </div>
+
+                    <div className="w-full mt-6 md:mt-10">
+                      <img
+                        src="/assets/aistudio/Desktop_-_1_a83578f9.png"
+                        alt="RHB Bank MyHome App website and application experience"
+                        className="w-full h-auto block"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Mobile App Experience Section (White Background + Faint Architectural Lines + 6 Staggered Phones) */}
+                  <div className="relative w-full bg-white text-[#111111] py-20 md:py-[120px] overflow-hidden">
+                    {/* Faint Architectural Hairline Grid Lines */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 1200 1800"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none select-none absolute inset-0 w-full h-full"
+                    >
+                      <g stroke="#111111" strokeOpacity="0.045" strokeWidth="1" fill="none">
+                        <line x1="600" y1="0" x2="600" y2="1800" />
+                        <line x1="0" y1="420" x2="1200" y2="420" />
+                        <line x1="0" y1="980" x2="1200" y2="980" />
+                        <line x1="0" y1="1520" x2="1200" y2="1520" />
+                        <line x1="0" y1="420" x2="960" y2="0" />
+                        <line x1="1200" y1="220" x2="240" y2="1800" />
+                        <line x1="0" y1="780" x2="1080" y2="1800" />
+                        <line x1="600" y1="420" x2="1200" y2="980" />
+                      </g>
+                    </svg>
+
+                    <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 md:px-12">
+                      <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-[#111111] leading-tight text-left">
+                        Mobile App Experience
+                      </h2>
+
+                      <div className="mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-y-16 md:gap-x-16 lg:gap-x-24 md:gap-y-24 md:pb-36 items-start">
+                        {[
+                          {
+                            src: "/assets/aistudio/b1_c91a1f3b.png",
+                            alt: "RHB Application Assistant mobile screen",
+                          },
+                          {
+                            src: "/assets/aistudio/b2_ffe024f8.png",
+                            alt: "RHB MyHome home dashboard mobile screen",
+                          },
+                          {
+                            src: "/assets/aistudio/b3_9aeb6eb1.png",
+                            alt: "RHB Home Financing overview mobile screen",
+                          },
+                          {
+                            src: "/assets/aistudio/b4_60cdc1cf.png",
+                            alt: "RHB Apply for Home Financing checklist mobile screen",
+                          },
+                          {
+                            src: "/assets/aistudio/b5_9ecff0d3.png",
+                            alt: "RHB monthly instalment calculator mobile screen",
+                          },
+                          {
+                            src: "/assets/aistudio/b6_45d9f273.png",
+                            alt: "RHB Apply for Credit Card personal details mobile screen",
+                          },
+                        ].map((screen, idx) => (
+                          <div
+                            key={screen.src}
+                            className={`flex justify-center ${
+                              idx % 2 === 1 ? "md:translate-y-28 lg:translate-y-36" : ""
+                            }`}
+                          >
+                            <div className="relative w-full max-w-[290px] sm:max-w-[320px] lg:max-w-[340px]">
+                              {/* Side Hardware Buttons */}
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-[2px] top-[18%] w-[2px] h-7 rounded-l-sm bg-[#B8BBC0]"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-[2px] top-[25%] w-[2px] h-11 rounded-l-sm bg-[#B8BBC0]"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="absolute -left-[2px] top-[34%] w-[2px] h-11 rounded-l-sm bg-[#B8BBC0]"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="absolute -right-[2px] top-[27%] w-[2px] h-14 rounded-r-sm bg-[#B8BBC0]"
+                              />
+
+                              {/* Clean Metallic Bezel Frame (No Top Notch) */}
+                              <div className="rounded-[2.85rem] sm:rounded-[3.05rem] p-[3px] bg-gradient-to-b from-[#D6D8DC] via-[#9EA3AA] to-[#C9CCD1] shadow-[0_30px_65px_-16px_rgba(17,24,39,0.22),0_12px_28px_-10px_rgba(17,24,39,0.14)]">
+                                <div className="rounded-[2.68rem] sm:rounded-[2.88rem] bg-[#16171A] p-[9px] sm:p-[10px]">
+                                  <div className="rounded-[2.15rem] sm:rounded-[2.3rem] overflow-hidden bg-white">
+                                    <img
+                                      src={screen.src}
+                                      alt={screen.alt}
+                                      className="w-full h-auto block"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
